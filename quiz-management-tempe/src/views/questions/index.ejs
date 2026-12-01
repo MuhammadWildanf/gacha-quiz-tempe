@@ -16,15 +16,18 @@
             display: flex;
             gap: 20px;
             position: relative;
+            min-width: 0;
         }
         .question-main {
             flex: 1;
+            min-width: 0;
         }
         .question-text {
             font-size: 18px;
             font-weight: 600;
             margin-bottom: 16px;
             color: #fff;
+            overflow-wrap: anywhere;
         }
         .question-image {
             width: 140px;
@@ -62,6 +65,8 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            min-width: 0;
+            overflow-wrap: anywhere;
         }
         .choice-item.correct {
             background: rgba(0, 240, 255, 0.08);

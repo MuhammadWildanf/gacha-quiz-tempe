@@ -2,9 +2,22 @@
     const currentPath = typeof activePath !== 'undefined' ? activePath : (typeof path !== 'undefined' ? path : '');
     const hasPerm = (key) => typeof can === 'function' && can(key);
 %>
-<aside class="sidebar">
+<header class="mobile-topbar">
+    <button type="button" class="hamburger-btn" id="sidebarToggleBtn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+    </button>
+    <a href="/admin/dashboard" class="mobile-topbar-logo">Quiz<span>Manager</span></a>
+    <div class="mobile-topbar-spacer"></div>
+</header>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<aside class="sidebar" id="appSidebar" aria-label="Menu navigasi">
     <div class="sidebar-logo">
-        Quiz<span>Manager</span>
+        <div class="sidebar-brand">Quiz<span>Manager</span></div>
+        <button type="button" class="sidebar-close" id="sidebarCloseBtn" aria-label="Tutup menu navigasi">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
     </div>
 
     <ul class="sidebar-menu">
@@ -89,3 +102,47 @@
         </a>
     </div>
 </aside>
+
+<script>
+(function () {
+    var sidebar = document.getElementById('appSidebar');
+    var backdrop = document.getElementById('sidebarBackdrop');
+    var toggleBtn = document.getElementById('sidebarToggleBtn');
+    var closeBtn = document.getElementById('sidebarCloseBtn');
+    if (!sidebar || !backdrop || !toggleBtn) return;
+
+    function setOpen(open) {
+        sidebar.classList.toggle('is-open', open);
+        backdrop.classList.toggle('is-open', open);
+        document.body.classList.toggle('sidebar-drawer-open', open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    toggleBtn.addEventListener('click', function () {
+        setOpen(!sidebar.classList.contains('is-open'));
+    });
+
+    if (closeBtn) {
+        closeBtn.addEventListener('click', function () { setOpen(false); });
+    }
+    backdrop.addEventListener('click', function () { setOpen(false); });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+            setOpen(false);
+        }
+    });
+
+    sidebar.querySelectorAll('a.sidebar-link').forEach(function (link) {
+        link.addEventListener('click', function () {
+            if (window.innerWidth <= 960) setOpen(false);
+        });
+    });
+
+    window.addEventListener('resize', function () {
+        if (window.innerWidth > 960 && sidebar.classList.contains('is-open')) {
+            setOpen(false);
+        }
+    });
+})();
+</script>

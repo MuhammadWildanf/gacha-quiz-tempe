@@ -600,6 +600,67 @@ function renderDashboard({ ledger, totalMachines, settings, scanMode, winPrizeDe
         .alert-ok { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
         .alert-err { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
         .alert-icon { font-weight: bold; }
+
+        /* Responsive Tablet & Mobile */
+        @media (max-width: 900px) {
+            body {
+                padding: 18px 18px 36px;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+                gap: 12px;
+            }
+            .stat-card {
+                padding: 14px 16px;
+            }
+            .stat-value {
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 14px 12px 28px;
+            }
+            .header {
+                gap: 12px;
+                padding-bottom: 16px;
+                margin-bottom: 18px;
+            }
+            .header-title h1 {
+                font-size: 17px;
+            }
+            .header-badges {
+                width: 100%;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 18px;
+            }
+            .stat-card {
+                padding: 14px;
+            }
+            .stat-label {
+                font-size: 12px;
+            }
+            .stat-value {
+                font-size: 24px;
+            }
+            .table-header {
+                padding: 14px;
+            }
+            .table-filter-box {
+                width: 100%;
+            }
+            .table-filter {
+                width: 100%;
+                font-size: 16px;
+            }
+            thead th, tbody td {
+                padding: 10px 12px;
+            }
+        }
     </style>
 </head>
 <body>

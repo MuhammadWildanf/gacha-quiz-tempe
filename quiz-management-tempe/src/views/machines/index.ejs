@@ -6,14 +6,27 @@
     <title>Mesin & Stok - Quiz Manager</title>
     <link rel="stylesheet" href="/css/style.css">
     <style>
-        .machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
-        .machine-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 24px; box-shadow: var(--shadow-lg); }
-        .machine-id { font-family: monospace; font-size: 18px; color: var(--accent-cyan); font-weight: 700; }
+        .machine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+        .machine-card { background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 16px; padding: 22px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+        .machine-id { font-family: monospace; font-size: 18px; color: var(--accent-cyan); font-weight: 700; word-break: break-word; }
         .stock-value { font-size: 48px; font-weight: 700; line-height: 1.1; margin: 12px 0 4px; }
-        .stock-note { font-size: 13px; color: var(--text-muted); }
-        .stock-form { display: flex; gap: 10px; margin-top: 18px; align-items: center; }
-        .stock-form input { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03); color: var(--text-main); }
-        .stock-form button { width: auto; padding: 10px 18px; }
+        .stock-note { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
+        .stock-form { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; align-items: center; }
+        .stock-form input { flex: 1 1 120px; min-width: 0; min-height: 44px; font-size: 16px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03); color: var(--text-main); }
+        .stock-form button { width: auto; min-height: 44px; padding: 10px 20px; flex-shrink: 0; }
+        @media (max-width: 768px) {
+            .machine-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+            .machine-card { padding: 18px; }
+            .stock-value { font-size: 40px; }
+        }
+        @media (max-width: 540px) {
+            .machine-grid { grid-template-columns: 1fr; gap: 12px; }
+            .machine-card { padding: 18px 16px; }
+            .stock-value { font-size: 36px; }
+        }
+        @media (max-width: 380px) {
+            .stock-form button { width: 100%; }
+        }
         .flash-ok { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: #00ff88; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
         .flash-err { background: rgba(255,0,127,0.1); border: 1px solid rgba(255,0,127,0.3); color: var(--accent-pink); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
         .live-status { font-size: 12px; color: var(--text-muted); margin-top: 6px; }

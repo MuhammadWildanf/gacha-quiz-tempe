@@ -201,7 +201,7 @@
                             </div>
                         </div>
                         <% if (question.image) { %>
-                            <div class="preview-img-container" style="display: flex; align-items: center; justify-content: space-between; margin-top: 10px; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--glass-border);">
+                            <div class="preview-img-container" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px; background: rgba(255,255,255,0.03); padding: 10px 14px; border-radius: 8px; border: 1px solid var(--glass-border);">
                                 <div style="display: flex; align-items: center; gap: 12px;">
                                     <img src="<%= question.image %>" class="preview-img" alt="Current Image">
                                     <span style="font-size: 13px; color: var(--text-muted);">Current image uploaded</span>
@@ -220,7 +220,7 @@
                     </div>
 
                     <div class="answers-grid">
-                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
                             <h3 style="font-size: 15px; font-weight: 600; color: #fff; margin: 0;">Answer Choices (Check the radio button for the correct one)</h3>
                             <span style="font-size: 12px; color: var(--text-muted);">Min. 2 choices required</span>
                         </div>
