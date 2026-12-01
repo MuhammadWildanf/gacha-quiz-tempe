@@ -186,30 +186,26 @@ const getActiveQuizForUnity = async (req, res) => {
 
 // Tetap sama seperti sebelumnya
 const postAnswer = async (req, res) => {
-    const { boothId, quizId, questionId, isCorrect } = req.body;
+    const { quizId, questionId, isCorrect } = req.body;
 
     try {
-        if (boothId === undefined || quizId === undefined || questionId === undefined || isCorrect === undefined) {
-            return res.status(400).json({ error: 'boothId, quizId, questionId, and isCorrect are required' });
+        if (quizId === undefined || questionId === undefined || isCorrect === undefined) {
+            return res.status(400).json({ error: 'quizId, questionId, and isCorrect are required' });
         }
 
-        const parsedBoothId = parseInt(boothId);
         const parsedQuizId = parseInt(quizId);
         const parsedQuestionId = parseInt(questionId);
+        const parsedIsCorrect = isCorrect === true || isCorrect === 'true';
 
-        if (isNaN(parsedBoothId) || isNaN(parsedQuizId) || isNaN(parsedQuestionId)) {
-            return res.status(400).json({ error: 'Invalid boothId, quizId, or questionId' });
+        if (isNaN(parsedQuizId) || parsedQuizId <= 0 || isNaN(parsedQuestionId) || parsedQuestionId <= 0) {
+            return res.status(400).json({ error: 'Invalid quizId or questionId' });
         }
-
-        const booth = await prisma.booth.findUnique({ where: { id: parsedBoothId } });
-        if (!booth) return res.status(404).json({ error: 'Booth not found' });
 
         await prisma.answerLog.create({
             data: {
-                boothId: parsedBoothId,
                 quizId: parsedQuizId,
                 questionId: parsedQuestionId,
-                isCorrect: isCorrect === true || isCorrect === 'true'
+                isCorrect: parsedIsCorrect
             }
         });
 

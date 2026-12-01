@@ -3,7 +3,6 @@ const PERMISSIONS = {
     'quiz.manage': 'Kelola quiz & soal',
     'category.manage': 'Kelola kategori soal',
     'gacha.settings': 'Pengaturan gacha',
-    'booth.manage': 'Kelola booth',
     'user.manage': 'Kelola user',
     'role.manage': 'Atur hak akses role',
     'stocklog.view': 'Lihat log stok',

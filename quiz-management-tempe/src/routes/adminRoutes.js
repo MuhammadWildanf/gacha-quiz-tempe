@@ -3,16 +3,15 @@ const router = express.Router();
 const prisma = require('../config/database');
 const { protect, requirePermission } = require('../middleware/authMiddleware');
 
-// Protect all admin routes
-router.use(protect);
+const adminRouter = express.Router();
 
+// Dashboard (stats & active quizzes)
 router.get('/dashboard', requirePermission('dashboard.view'), async (req, res) => {
     try {
         const totalQuizzes = await prisma.quiz.count();
         const totalQuestions = await prisma.question.count();
-        const totalBooths = await prisma.booth.count();
 
-        // Fetch active quizzes
+        // Fetch active quizzes (top 5)
         const activeQuizzes = await prisma.quiz.findMany({
             take: 5,
             orderBy: { createdAt: 'desc' },
@@ -26,15 +25,66 @@ router.get('/dashboard', requirePermission('dashboard.view'), async (req, res) =
         res.render('dashboard', {
             stats: {
                 totalQuizzes,
-                totalQuestions,
-                totalBooths
+                totalQuestions
             },
             activeQuizzes,
-            path: 'dashboard' // Used to highlight active sidebar item
+            path: 'dashboard'
         });
     } catch (error) {
         console.error('Dashboard error:', error);
         res.status(500).send('Internal Server Error');
+    }
+});
+
+// Gacha settings (with booth reference)
+router.get('/gacha', requirePermission('gacha.settings'), async (req, res) => {
+    try {
+        const logs = await prisma.gachaLog.findMany({
+            orderBy: { createdAt: 'desc' },
+            take: 20,
+            include: { booth: true }
+        });
+
+        res.render('gacha/settings', {
+            logs,
+            success: null,
+            path: 'gacha'
+        });
+    } catch (error) {
+        console.error('getSettings error:', error);
+        res.status(500).send('Internal Server Error');
+    }
+});
+
+// Log score (with booth reference)
+router.post('/gacha/log', requirePermission('gacha.settings'), async (req, res) => {
+    const { quizId, score, totalQuestions } = req.body;
+
+    try {
+        if (quizId === undefined || score === undefined) {
+            return res.status(400).json({ error: 'quizId and score are required' });
+        }
+
+        const parsedScore = parseInt(score);
+        const parsedQuizId = parseInt(quizId);
+        const parsedTotalQuestions = totalQuestions ? parseInt(totalQuestions) : null;
+
+        if (isNaN(parsedScore) || parsedScore < 0 || isNaN(parsedQuizId)) {
+            return res.status(400).json({ error: 'Invalid score or quizId' });
+        }
+
+        await prisma.gachaLog.create({
+            data: {
+                quizId: parsedQuizId,
+                score: parsedScore,
+                totalQuestions: parsedTotalQuestions
+            }
+        });
+
+        res.json({ success: true });
+    } catch (error) {
+        console.error('postLog error:', error);
+        res.status(500).json({ error: 'Internal Server Error' });
     }
 });
 

@@ -16,6 +16,12 @@
         .stock-form button { width: auto; padding: 10px 18px; }
         .flash-ok { background: rgba(0,255,136,0.1); border: 1px solid rgba(0,255,136,0.3); color: #00ff88; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
         .flash-err { background: rgba(255,0,127,0.1); border: 1px solid rgba(255,0,127,0.3); color: var(--accent-pink); padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+        .live-status { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+        .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #00ff88; margin-right: 6px; vertical-align: middle; animation: blink 2s infinite; }
+        .live-status.is-error .live-dot { background: var(--accent-pink); animation: none; }
+        @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+        .stock-value.pulse { animation: flash .8s ease; }
+        @keyframes flash { 0% { color: var(--accent-cyan); transform: scale(1.08); } 100% { color: inherit; transform: scale(1); } }
     </style>
 </head>
 <body>
@@ -26,6 +32,7 @@
             <header class="header-container">
                 <div>
                     <h1 class="page-title">Mesin & Stok</h1>
+                    <div class="live-status" id="live-status"><span class="live-dot"></span>Memuat stok terbaru…</div>
                 </div>
             </header>
 
@@ -34,7 +41,7 @@
 
             <div class="machine-grid">
                 <% machines.forEach(m => { %>
-                    <div class="machine-card">
+                    <div class="machine-card" data-machine="<%= m.machineId %>">
                         <div class="machine-id"><%= m.machineId %></div>
                         <div class="stock-value"><%= m.stock %></div>
                         <div class="stock-note">
@@ -54,5 +61,69 @@
             </div>
         </main>
     </div>
+
+    <script>
+    // Auto-refresh stok: ambil JSON tiap 5 detik, ubah angka di tempat tanpa reload.
+    (function () {
+        var POLL_MS = 5000;
+        var statusEl = document.getElementById('live-status');
+        var cards = {};
+        document.querySelectorAll('.machine-card').forEach(function (el) {
+            cards[el.getAttribute('data-machine')] = el;
+        });
+
+        function fmtDate(iso) {
+            var d = new Date(iso);
+            return isNaN(d) ? '' : d.toLocaleString('id-ID');
+        }
+
+        function setStatus(text, isError) {
+            if (!statusEl) return;
+            statusEl.className = 'live-status' + (isError ? ' is-error' : '');
+            statusEl.innerHTML = '<span class="live-dot"></span>' + text;
+        }
+
+        async function refresh() {
+            try {
+                var res = await fetch('/admin/machines/data', { headers: { 'Accept': 'application/json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var data = await res.json();
+                if (!data.success) throw new Error(data.message || 'Gagal');
+
+                (data.machines || []).forEach(function (m) {
+                    var card = cards[m.machineId];
+                    if (!card) return;
+
+                    var valueEl = card.querySelector('.stock-value');
+                    var noteEl = card.querySelector('.stock-note');
+                    var inputEl = card.querySelector('input[name="stock"]');
+
+                    if (valueEl && valueEl.textContent.trim() !== String(m.stock)) {
+                        valueEl.textContent = m.stock;
+                        valueEl.classList.remove('pulse');
+                        void valueEl.offsetWidth; // restart animasi
+                        valueEl.classList.add('pulse');
+                    }
+                    if (noteEl) {
+                        noteEl.textContent = m.version === 0
+                            ? 'Belum pernah diatur. Isi stok sesuai isi tabung.'
+                            : 'Versi ' + m.version + ' · terakhir diubah ' + fmtDate(m.updatedAt);
+                    }
+                    // Jangan menimpa angka yang sedang diketik operator.
+                    if (inputEl && document.activeElement !== inputEl && String(m.stock) !== inputEl.value) {
+                        inputEl.value = m.stock;
+                    }
+                });
+
+                setStatus('Tersinkron otomatis · ' + new Date().toLocaleTimeString('id-ID'), false);
+            } catch (e) {
+                setStatus('Gagal memuat stok terbaru (' + e.message + ') — coba lagi…', true);
+            }
+        }
+
+        refresh();
+        setInterval(refresh, POLL_MS);
+    })();
+    </script>
 </body>
 </html>

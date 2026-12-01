@@ -127,21 +127,8 @@ model AuditLog {
   createdAt DateTime @default(now())
 }
 
-model Booth {
-  id          Int         @id @default(autoincrement())
-  name        String      @unique
-  status      Boolean     @default(true)
-  description String?
-  createdAt   DateTime    @default(now())
-
-  gachaLogs   GachaLog[]
-  answerLogs  AnswerLog[]
-}
-
 model AnswerLog {
   id         Int      @id @default(autoincrement())
-  boothId    Int
-  booth      Booth    @relation(fields: [boothId], references: [id])
   quizId     Int
   questionId Int
   isCorrect  Boolean
@@ -150,8 +137,6 @@ model AnswerLog {
 
 model GachaLog {
   id             Int      @id @default(autoincrement())
-  boothId        Int?
-  booth          Booth?   @relation(fields: [boothId], references: [id])
   quizId         Int
   score          Int
   totalQuestions Int?

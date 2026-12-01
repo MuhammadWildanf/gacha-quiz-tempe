@@ -134,6 +134,20 @@ const getMachines = async (req, res) => {
     }
 };
 
+// GET /admin/machines/data — stok terbaru untuk auto-refresh di halaman Mesin & Stok.
+const getMachinesData = async (req, res) => {
+    try {
+        const rows = await Promise.all(MACHINE_IDS.map(id => ensureStock(prisma, id)));
+        res.json({
+            success: true,
+            machines: rows.map(r => ({ machineId: r.machineId, stock: r.stock, version: r.version, updatedAt: r.updatedAt }))
+        });
+    } catch (error) {
+        console.error('getMachinesData error:', error.message);
+        res.status(500).json({ success: false, message: 'Server gagal membaca stok.' });
+    }
+};
+
 // POST /admin/machines/:machineId/stock — atur stok manual (admin & operator).
 const postManualStock = async (req, res) => {
     const { machineId } = req.params;
@@ -180,5 +194,6 @@ module.exports = {
     getInternalStock,
     postDispenseEvent,
     getMachines,
+    getMachinesData,
     postManualStock
 };

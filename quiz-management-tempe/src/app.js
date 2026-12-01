@@ -10,7 +10,6 @@ const quizRoutes = require('./routes/quizRoutes');
 const questionRoutes = require('./routes/questionRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const { adminRouter: gachaAdminRoutes, apiRouter: gachaApiRoutes } = require('./routes/gachaRoutes');
-const { adminRouter: boothAdminRoutes, apiRouter: boothApiRoutes } = require('./routes/boothRoutes');
 const userRoutes = require('./routes/userRoutes');
 const roleRoutes = require('./routes/roleRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
@@ -55,7 +54,6 @@ app.use('/admin', adminRoutes);
 app.use('/admin/quizzes', quizRoutes);
 app.use('/admin/quizzes', questionRoutes); // Connect question endpoints under /admin/quizzes
 app.use('/admin', gachaAdminRoutes);
-app.use('/admin', boothAdminRoutes);
 app.use('/admin', userRoutes);
 app.use('/admin', roleRoutes);
 app.use('/admin', categoryRoutes);
@@ -65,7 +63,6 @@ app.use('/admin', machineRoutes);
 app.use('/api/internal', internalRoutes);
 app.use('/api', apiRoutes);
 app.use('/api', gachaApiRoutes);
-app.use('/api', boothApiRoutes);
 app.use('/api', authApiRoutes);
 app.use('/api', stockLogApiRoutes);
 

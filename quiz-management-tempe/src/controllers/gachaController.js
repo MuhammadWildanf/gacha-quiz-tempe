@@ -4,8 +4,7 @@ const getSettings = async (req, res) => {
     try {
         const logs = await prisma.gachaLog.findMany({
             orderBy: { createdAt: 'desc' },
-            take: 20,
-            include: { booth: true }
+            take: 20
         });
 
         res.render('gacha/settings', {
@@ -20,7 +19,7 @@ const getSettings = async (req, res) => {
 };
 
 const postLog = async (req, res) => {
-    const { boothId, quizId, score, totalQuestions } = req.body;
+    const { quizId, score, totalQuestions } = req.body;
 
     try {
         if (quizId === undefined || score === undefined) {
@@ -29,25 +28,14 @@ const postLog = async (req, res) => {
 
         const parsedScore = parseInt(score);
         const parsedQuizId = parseInt(quizId);
-        const parsedBoothId = boothId ? parseInt(boothId) : null;
         const parsedTotalQuestions = totalQuestions ? parseInt(totalQuestions) : null;
 
         if (isNaN(parsedScore) || parsedScore < 0 || isNaN(parsedQuizId)) {
             return res.status(400).json({ error: 'Invalid score or quizId' });
         }
 
-        if (parsedBoothId !== null && isNaN(parsedBoothId)) {
-            return res.status(400).json({ error: 'Invalid boothId' });
-        }
-
-        if (parsedBoothId !== null) {
-            const booth = await prisma.booth.findUnique({ where: { id: parsedBoothId } });
-            if (!booth) return res.status(404).json({ error: 'Booth not found' });
-        }
-
         await prisma.gachaLog.create({
             data: {
-                boothId: parsedBoothId,
                 quizId: parsedQuizId,
                 score: parsedScore,
                 totalQuestions: parsedTotalQuestions

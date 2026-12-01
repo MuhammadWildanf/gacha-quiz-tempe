@@ -668,22 +668,7 @@ async function main() {
         console.log('All default categorized questions are already present in the database.');
     }
 
-    // 6. Booth awal hanya dibuat saat database belum punya booth sama sekali.
-    //    Kalau admin sudah menghapus/mengubah booth, seed tidak membuatnya lagi.
-    const boothCount = await prisma.booth.count();
-    if (boothCount === 0) {
-        const defaultBooths = [
-            { name: 'Booth 1', description: 'Booth kuis utama' },
-            { name: 'Booth 2', description: 'Booth kuis kedua' },
-            { name: 'Booth 3', description: 'Booth kuis ketiga' }
-        ];
-        for (const boothData of defaultBooths) {
-            await prisma.booth.create({ data: boothData });
-            console.log(`Booth "${boothData.name}" created successfully`);
-        }
-    } else {
-        console.log(`Booth sudah ada (${boothCount}), tidak diubah.`);
-    }
+    // 6. Booth sudah dihapus dari sistem (fokus hanya mesin gacha).
 }
 
 main()
