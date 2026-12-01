@@ -42,7 +42,6 @@ router.get('/gacha', protect, requirePermission('gacha.settings'), async (req, r
         const logs = await prisma.gachaLog.findMany({
             orderBy: { createdAt: 'desc' },
             take: 20,
-            include: { booth: true }
         });
 
         res.render('gacha/settings', {
