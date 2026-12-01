@@ -1,5 +1,49 @@
 const { paginate, parsePage } = require('../helpers/pagination');
 const prisma = require('../config/database');
+const bcrypt = require('bcryptjs');
+const { recordAudit } = require('../services/audit');
+
+async function getRoleNames() {
+    const roles = await prisma.role.findMany({ orderBy: { name: 'asc' } });
+    return roles.map(r => r.name);
+}
+
+function readForm(body) {
+    const isActive = body.isActive === undefined || body.isActive === null ? true : Boolean(body.isActive);
+    return {
+        name: String(body.name || '').trim(),
+        username: String(body.username || '').trim(),
+        email: String(body.email || '').trim(),
+        password: String(body.password || ''),
+        role: String(body.role || 'operator').trim(),
+        isActive
+    };
+}
+
+function validateInput(form, opts = {}) {
+    if (!form.name) return 'Nama wajib diisi.';
+    if (!form.username) return 'Username wajib diisi.';
+    if (opts.requirePassword && !form.password) return 'Password wajib diisi.';
+    return null;
+}
+
+function isUniqueError(err) {
+    return err && err.code === 'P2002';
+}
+
+async function checkLockoutRules(target, opts) {
+    // Lockout rules not yet implemented; signature kept for compatibility.
+    return null;
+}
+
+function diffUser(before, after) {
+    const fields = ['name', 'username', 'email', 'role', 'isActive'];
+    const changes = {};
+    for (const f of fields) {
+        if (String(before[f]) !== String(after[f])) changes[f] = after[f];
+    }
+    return changes;
+}
 
 const listUsers = async (req, res) => {
     try {
@@ -135,10 +179,6 @@ const deleteUser = async (req, res) => {
         res.redirect('/admin/users?error=delete_failed');
     }
 };
-
-function renderError(msg) {
-    res.render('users/edit', { user: { ...target, ...form }, roles, isSelf, error: msg, path: 'users' });
-}
 
 module.exports = {
     listUsers,
