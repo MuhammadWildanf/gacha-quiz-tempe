@@ -6,7 +6,7 @@ const { protect, requirePermission } = require('../middleware/authMiddleware');
 const adminRouter = express.Router();
 
 // Dashboard (stats & active quizzes)
-router.get('/dashboard', requirePermission('dashboard.view'), async (req, res) => {
+router.get('/dashboard', protect, requirePermission('dashboard.view'), async (req, res) => {
     try {
         const totalQuizzes = await prisma.quiz.count();
         const totalQuestions = await prisma.question.count();
@@ -37,7 +37,7 @@ router.get('/dashboard', requirePermission('dashboard.view'), async (req, res) =
 });
 
 // Gacha settings (with booth reference)
-router.get('/gacha', requirePermission('gacha.settings'), async (req, res) => {
+router.get('/gacha', protect, requirePermission('gacha.settings'), async (req, res) => {
     try {
         const logs = await prisma.gachaLog.findMany({
             orderBy: { createdAt: 'desc' },
@@ -57,7 +57,7 @@ router.get('/gacha', requirePermission('gacha.settings'), async (req, res) => {
 });
 
 // Log score (with booth reference)
-router.post('/gacha/log', requirePermission('gacha.settings'), async (req, res) => {
+router.post('/gacha/log', protect, requirePermission('gacha.settings'), async (req, res) => {
     const { quizId, score, totalQuestions } = req.body;
 
     try {

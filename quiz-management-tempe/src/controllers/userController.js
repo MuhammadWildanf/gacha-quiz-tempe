@@ -122,9 +122,10 @@ const postEditUser = async (req, res) => {
     const id = parseInt(req.params.id);
     const target = await prisma.user.findUnique({ where: { id } });
     if (!target) return res.redirect('/admin/users?error=notfound');
-
+ 
     const form = readForm(req.body);
     const roles = await getRoleNames();
+    const error = validateInput(form, { requirePassword: false });
     const isSelf = target.id === req.user.id;
     const renderError = (msg) => res.render('users/edit', {
         user: { ...target, ...form, id: target.id },
@@ -133,12 +134,12 @@ const postEditUser = async (req, res) => {
         error: msg,
         path: 'users'
     });
-
+ 
     if (error || !roles.includes(form.role)) return renderError(error || 'Role tidak dikenal.');
-
+ 
     const ruleError = await checkLockoutRules(target, { newRole: form.role, newIsActive: form.isActive, isDelete: false, actorId: req.user.id });
     if (ruleError) return renderError(ruleError);
-
+ 
     try {
         const data = {
             name: form.name,
