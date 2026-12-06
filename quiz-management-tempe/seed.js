@@ -33,8 +33,8 @@ const defaultQuestions = [
         questionEn: "When did tempe begin to sail into Europe, according to the Immersive Room story?",
         timer: 15,
         answers: [
-            { answerText: "Abad ke-18", answerTextEn: "18th Century", isCorrect: false },
-            { answerText: "Abad ke-21", answerTextEn: "21st Century", isCorrect: true }
+            { answerText: "Abad ke-18", answerTextEn: "18th Century", isCorrect: true },
+            { answerText: "Abad ke-21", answerTextEn: "21st Century", isCorrect: false }
         ]
     },
     {
@@ -77,8 +77,8 @@ const defaultQuestions = [
         questionEn: "The Immersive Room story describes the earliest record of a tempe factory being established in the Netherlands. In what year was it?",
         timer: 15,
         answers: [
-            { answerText: "1986", answerTextEn: "1986", isCorrect: false },
-            { answerText: "1945", answerTextEn: "1945", isCorrect: true }
+            { answerText: "1986", answerTextEn: "1986", isCorrect: true },
+            { answerText: "1945", answerTextEn: "1945", isCorrect: false }
         ]
     },
 
@@ -90,8 +90,8 @@ const defaultQuestions = [
         questionEn: "In the Traditional Process Area, a video shows a maker of tempe benguk from Kulon Progo. Who is she?",
         timer: 15,
         answers: [
-            { answerText: "Bu Rohayah", answerTextEn: "Mrs. Rohayah", isCorrect: true },
-            { answerText: "Bu Painah", answerTextEn: "Mrs. Painah", isCorrect: false }
+            { answerText: "Bu Rohayah", answerTextEn: "Mrs. Rohayah", isCorrect: false },
+            { answerText: "Bu Painah", answerTextEn: "Mrs. Painah", isCorrect: true }
         ]
     },
     {
@@ -101,8 +101,8 @@ const defaultQuestions = [
         questionEn: "In the Traditional Process Area, a video shows a maker who introduced koro tempe. Who is she?",
         timer: 15,
         answers: [
-            { answerText: "Bu Tuminah", answerTextEn: "Mrs. Tuminah", isCorrect: false },
-            { answerText: "Bu Tugiyem", answerTextEn: "Mrs. Tugiyem", isCorrect: true }
+            { answerText: "Bu Tuminah", answerTextEn: "Mrs. Tuminah", isCorrect: true },
+            { answerText: "Bu Tugiyem", answerTextEn: "Mrs. Tugiyem", isCorrect: false }
         ]
     },
     {
@@ -171,8 +171,8 @@ const defaultQuestions = [
         questionEn: "In which province is the Mahameru improved soybean variety most commonly found in Indonesia?",
         timer: 15,
         answers: [
-            { answerText: "Aceh", answerTextEn: "Aceh", isCorrect: true },
-            { answerText: "Sulawesi Selatan", answerTextEn: "South Sulawesi", isCorrect: false }
+            { answerText: "Aceh", answerTextEn: "Aceh", isCorrect: false },
+            { answerText: "Sulawesi Selatan", answerTextEn: "South Sulawesi", isCorrect: true }
         ]
     },
     {
@@ -182,8 +182,8 @@ const defaultQuestions = [
         questionEn: "What is the current estimated number of soybean farmers in Indonesia?",
         timer: 15,
         answers: [
-            { answerText: "15 juta petani", answerTextEn: "15 million farmers", isCorrect: false },
-            { answerText: "15 ribu petani", answerTextEn: "15 thousand farmers", isCorrect: true }
+            { answerText: "15 juta petani", answerTextEn: "15 million farmers", isCorrect: true },
+            { answerText: "15 ribu petani", answerTextEn: "15 thousand farmers", isCorrect: false }
         ]
     },
     {

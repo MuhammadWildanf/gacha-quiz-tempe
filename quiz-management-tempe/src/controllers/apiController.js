@@ -74,6 +74,16 @@ const getBalancedRandomQuestions = (questions, limit = 10, quizId = 'default', l
 // 2. UPDATE BARU: Helper untuk memformat response sesuai bahasa (?lang=id atau ?lang=en)
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 
+// Fisher-Yates: acak urutan pilihan jawaban, lalu correctAnswer ikut disesuaikan
+const shuffleAnswers = (answers) => {
+    const shuffled = [...answers];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+};
+
 // Untuk ?lang=en, jangan pernah mengirim soal yang terjemahannya belum lengkap.
 // Jika tidak difilter, field kosong akan jatuh ke fallback bahasa Indonesia.
 const isReadyForEnglish = (q) =>
@@ -95,10 +105,14 @@ const formatQuizResponse = (quiz, req) => {
 
     const formattedQuestions = randomQuestions.map(q => {
         // PASTIKAN nama field Inggris di bawah (answerTextEn, questionEn, nameEn) sesuai dengan schema.prisma Anda
-        const answersList = q.answers.map(a =>
-            lang === 'en' && a.answerTextEn ? a.answerTextEn : a.answerText
-        );
-        const correctAnswerIndex = q.answers.findIndex(a => a.isCorrect);
+        const answerOptions = q.answers.map(a => ({
+            text: lang === 'en' && a.answerTextEn ? a.answerTextEn : a.answerText,
+            isCorrect: a.isCorrect
+        }));
+        const shuffledOptions = shuffleAnswers(answerOptions);
+        const answersList = shuffledOptions.map(o => o.text);
+        // Index diambil setelah diacak, jadi jawaban benar tetap menunjuk teks yang tepat
+        const correctAnswerIndex = shuffledOptions.findIndex(o => o.isCorrect);
 
         let categoryName = "Uncategorized";
         if (q.category) {
