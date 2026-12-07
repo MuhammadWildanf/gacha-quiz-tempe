@@ -10,10 +10,14 @@ async function getRoleNames() {
 
 function readForm(body) {
     const isActive = body.isActive === undefined || body.isActive === null ? true : Boolean(body.isActive);
+    const email = String(body.email || '').trim();
     return {
         name: String(body.name || '').trim(),
         username: String(body.username || '').trim(),
-        email: String(body.email || '').trim(),
+        // Kolom email unik & opsional. Simpan NULL saat kosong agar beberapa user
+        // tanpa email tidak saling bentrok di unique index (SQLite menganggap
+        // string kosong '' sebagai nilai yang sama, sedangkan NULL boleh berulang).
+        email: email || null,
         password: String(body.password || ''),
         role: String(body.role || 'operator').trim(),
         isActive
