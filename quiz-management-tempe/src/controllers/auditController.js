@@ -4,6 +4,7 @@ const ACTIONS = [
     'USER_CREATE',
     'USER_UPDATE',
     'USER_DELETE',
+    'PASSWORD_CHANGE',
     'ROLE_PERMISSIONS_UPDATE'
 ];
 
@@ -19,6 +20,9 @@ function describeDetail(action, detail) {
             if (change === 'diganti') return 'password diganti';
             return `${field}: ${change.from ?? '-'} → ${change.to ?? '-'}`;
         }).join('; ');
+    }
+    if (action === 'PASSWORD_CHANGE') {
+        return detail.self ? 'mengganti password sendiri' : 'password diganti';
     }
     if (action === 'ROLE_PERMISSIONS_UPDATE') {
         const parts = [];

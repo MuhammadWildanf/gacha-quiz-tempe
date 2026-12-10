@@ -17,9 +17,12 @@
                 <div>
                     <h1 class="page-title">Dashboard Overview</h1>
                 </div>
-                <div class="user-badge">
-                    <div class="avatar"><%= user.name.charAt(0) %></div>
-                    <span><%= user.name %></span>
+                <div class="user-badge" title="Login sebagai <%= user.username %>">
+                    <div class="avatar"><%= user.name.charAt(0).toUpperCase() %></div>
+                    <span class="user-badge-text">
+                        <span class="user-badge-name"><%= user.name %></span>
+                        <span class="user-badge-role"><%= user.role %></span>
+                    </span>
                 </div>
             </header>
 

@@ -11,6 +11,7 @@ const questionRoutes = require('./routes/questionRoutes');
 const apiRoutes = require('./routes/apiRoutes');
 const { adminRouter: gachaAdminRoutes, apiRouter: gachaApiRoutes } = require('./routes/gachaRoutes');
 const userRoutes = require('./routes/userRoutes');
+const profileRoutes = require('./routes/profileRoutes');
 const roleRoutes = require('./routes/roleRoutes');
 const categoryRoutes = require('./routes/categoryRoutes');
 const { adminRouter: stockLogAdminRoutes, apiRouter: stockLogApiRoutes } = require('./routes/stockLogRoutes');
@@ -55,6 +56,7 @@ app.use('/admin/quizzes', quizRoutes);
 app.use('/admin/quizzes', questionRoutes); // Connect question endpoints under /admin/quizzes
 app.use('/admin', gachaAdminRoutes);
 app.use('/admin', userRoutes);
+app.use('/admin', profileRoutes);
 app.use('/admin', roleRoutes);
 app.use('/admin', categoryRoutes);
 app.use('/admin', stockLogAdminRoutes);

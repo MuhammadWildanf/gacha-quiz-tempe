@@ -10,12 +10,73 @@
         .filter-bar label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-muted); }
         .filter-bar select, .filter-bar input { padding: 8px 10px; border-radius: 6px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03); color: var(--text-main); min-width: 160px; }
         .filter-bar button { width: auto; padding: 9px 20px; }
+        .filter-bar .search-field { flex: 1 1 220px; }
+        .filter-bar .search-field input { width: 100%; }
         .mono { font-family: monospace; font-size: 13px; color: var(--accent-cyan); }
         .delta-down { color: var(--accent-pink); }
         .delta-up { color: #00ff88; }
+
+        /* Tabel gaya DataTables (dibuat sendiri, tanpa CDN) */
+        .table-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--glass-border); }
+        .table-toolbar .info { font-size: 13px; color: var(--text-muted); }
+        .table-toolbar .info strong { color: var(--text-main); }
+        .sort-link { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+        .sort-link:hover { color: var(--accent-cyan); }
+        .sort-indicator { font-size: 10px; opacity: 0.85; }
+        .sort-indicator.idle { opacity: 0.25; }
+        .table-pagination { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px 18px; border-top: 1px solid var(--glass-border); }
+        .table-pagination .info { font-size: 13px; color: var(--text-muted); }
+        .pagination-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .page-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--glass-border); background: rgba(255,255,255,0.03); color: var(--text-main); text-decoration: none; font-size: 13px; }
+        .page-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+        .page-btn.active { background: rgba(0, 240, 255, 0.12); border-color: rgba(0, 240, 255, 0.4); color: var(--accent-cyan); font-weight: 700; }
+        .page-btn.disabled { opacity: 0.35; pointer-events: none; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-size: 12px; background: rgba(0, 240, 255, 0.1); color: var(--accent-cyan); border: 1px solid rgba(0, 240, 255, 0.2); }
+        .chip a { color: inherit; text-decoration: none; font-weight: 700; }
+        @media (max-width: 640px) {
+            .filter-bar label { flex: 1 1 100%; }
+            .filter-bar select, .filter-bar input { width: 100%; }
+            .table-toolbar, .table-pagination { flex-direction: column; align-items: flex-start; }
+        }
     </style>
 </head>
 <body>
+    <%
+        // Helper membangun query string dengan mempertahankan filter & sort yang aktif.
+        function buildQuery(overrides) {
+            const params = new URLSearchParams();
+            if (filters.machineId) params.set('machineId', filters.machineId);
+            if (filters.username) params.set('username', filters.username);
+            if (filters.q) params.set('q', filters.q);
+            if (filters.from) params.set('from', filters.from);
+            if (filters.to) params.set('to', filters.to);
+            params.set('sort', sort);
+            params.set('order', order);
+            params.set('limit', meta.limit);
+            Object.keys(overrides || {}).forEach(function (key) {
+                const value = overrides[key];
+                if (value === null || value === undefined || value === '') params.delete(key);
+                else params.set(key, value);
+            });
+            return params.toString();
+        }
+        function sortUrl(column) {
+            const nextOrder = (sort === column && order === 'asc') ? 'desc' : 'asc';
+            return '?' + buildQuery({ sort: column, order: nextOrder, page: 1 });
+        }
+        function sortIndicator(column) {
+            if (sort !== column) return '<span class="sort-indicator idle">↕</span>';
+            return order === 'asc'
+                ? '<span class="sort-indicator">▲</span>'
+                : '<span class="sort-indicator">▼</span>';
+        }
+        const ACTION_LABELS = {
+            MANUAL_SET: 'Set manual',
+            MANUAL_REFILL: 'Isi ulang',
+            DISPENSE: 'Hadiah keluar',
+            DISPENSE_STALE: 'Hadiah (diabaikan, versi lama)'
+        };
+    %>
     <div class="dashboard-layout">
         <%- include('../partials/sidebar', { activePath: 'stock-logs' }) %>
 
@@ -27,6 +88,8 @@
             </header>
 
             <form class="filter-bar" method="GET" action="/admin/stock-logs">
+                <input type="hidden" name="sort" value="<%= sort %>">
+                <input type="hidden" name="order" value="<%= order %>">
                 <label>Mesin
                     <select name="machineId">
                         <option value="">Semua mesin</option>
@@ -49,21 +112,41 @@
                 <label>Sampai tanggal
                     <input type="date" name="to" value="<%= filters.to %>">
                 </label>
+                <label class="search-field">Cari (mesin / user / aksi)
+                    <input type="search" name="q" value="<%= filters.q %>" placeholder="mis. gacha-001 atau DISPENSE">
+                </label>
+                <label>Baris
+                    <select name="limit">
+                        <% [10, 20, 25, 50, 100].forEach(n => { %>
+                            <option value="<%= n %>" <%= meta.limit === n ? 'selected' : '' %>><%= n %></option>
+                        <% }) %>
+                    </select>
+                </label>
                 <button type="submit" class="btn">Filter</button>
                 <a href="/admin/stock-logs" class="btn" style="width:auto; padding: 9px 20px; text-decoration:none;">Reset</a>
             </form>
 
             <div class="table-card">
+                <div class="table-toolbar">
+                    <div class="info">
+                        Menampilkan <strong><%= meta.start %>–<%= meta.end %></strong> dari <strong><%= meta.total %></strong> log
+                        <% if (filters.q) { %>
+                            · <span class="chip">Cari: <%= filters.q %> <a href="?<%= buildQuery({ q: '', page: 1 }) %>" title="Hapus pencarian">×</a></span>
+                        <% } %>
+                    </div>
+                    <div class="info">Urut: <strong><%= sort %></strong> (<%= order === 'asc' ? 'naik' : 'turun' %>)</div>
+                </div>
+
                 <% if (logs.length > 0) { %>
                     <table class="custom-table">
                         <thead>
                             <tr>
-                                <th>Waktu</th>
-                                <th>Mesin</th>
-                                <th>User</th>
-                                <th>Aksi</th>
-                                <th class="text-center">Lama</th>
-                                <th class="text-center">Baru</th>
+                                <th><a class="sort-link" href="<%= sortUrl('createdAt') %>">Waktu <%- sortIndicator('createdAt') %></a></th>
+                                <th><a class="sort-link" href="<%= sortUrl('machineId') %>">Mesin <%- sortIndicator('machineId') %></a></th>
+                                <th><a class="sort-link" href="<%= sortUrl('username') %>">User <%- sortIndicator('username') %></a></th>
+                                <th><a class="sort-link" href="<%= sortUrl('action') %>">Aksi <%- sortIndicator('action') %></a></th>
+                                <th class="text-center"><a class="sort-link" href="<%= sortUrl('oldValue') %>">Lama <%- sortIndicator('oldValue') %></a></th>
+                                <th class="text-center"><a class="sort-link" href="<%= sortUrl('newValue') %>">Baru <%- sortIndicator('newValue') %></a></th>
                                 <th class="text-center">Selisih</th>
                             </tr>
                         </thead>
@@ -71,10 +154,10 @@
                             <% logs.forEach(l => { %>
                                 <% const diff = l.oldValue === null ? null : l.newValue - l.oldValue; %>
                                 <tr>
-                                    <td style="color: var(--text-muted);"><%= new Date(l.createdAt).toLocaleString('id-ID') %></td>
+                                    <td style="color: var(--text-muted); white-space: nowrap;"><%= new Date(l.createdAt).toLocaleString('id-ID') %></td>
                                     <td class="mono"><%= l.machineId %></td>
                                     <td style="font-weight: 600;"><%= l.username %></td>
-                                    <td><%= ({ MANUAL_SET: 'Set manual', MANUAL_REFILL: 'Isi ulang', DISPENSE: 'Hadiah keluar', DISPENSE_STALE: 'Hadiah (diabaikan, versi lama)' })[l.action] || l.action %></td>
+                                    <td><%= ACTION_LABELS[l.action] || l.action %></td>
                                     <td class="text-center"><%= l.oldValue ?? '-' %></td>
                                     <td class="text-center"><%= l.newValue %></td>
                                     <td class="text-center <%= diff > 0 ? 'delta-up' : (diff < 0 ? 'delta-down' : '') %>">
@@ -84,11 +167,50 @@
                             <% }) %>
                         </tbody>
                     </table>
+
+                    <div class="table-pagination">
+                        <div class="info">Halaman <strong><%= meta.page %></strong> dari <strong><%= meta.totalPages %></strong></div>
+                        <div class="pagination-controls">
+                            <a class="page-btn <%= meta.hasPrev ? '' : 'disabled' %>" href="?<%= buildQuery({ page: meta.page - 1 }) %>" aria-label="Sebelumnya">‹</a>
+                            <%
+                                const windowSize = 2;
+                                let startPage = Math.max(1, meta.page - windowSize);
+                                let endPage = Math.min(meta.totalPages, meta.page + windowSize);
+                                if (startPage > 1) { %>
+                                    <a class="page-btn" href="?<%= buildQuery({ page: 1 }) %>">1</a>
+                                    <% if (startPage > 2) { %><span class="page-btn disabled">…</span><% } %>
+                                <% }
+                                for (let p = startPage; p <= endPage; p++) { %>
+                                    <a class="page-btn <%= p === meta.page ? 'active' : '' %>" href="?<%= buildQuery({ page: p }) %>"><%= p %></a>
+                                <% }
+                                if (endPage < meta.totalPages) { %>
+                                    <% if (endPage < meta.totalPages - 1) { %><span class="page-btn disabled">…</span><% } %>
+                                    <a class="page-btn" href="?<%= buildQuery({ page: meta.totalPages }) %>"><%= meta.totalPages %></a>
+                                <% } %>
+                            <a class="page-btn <%= meta.hasNext ? '' : 'disabled' %>" href="?<%= buildQuery({ page: meta.page + 1 }) %>" aria-label="Berikutnya">›</a>
+                        </div>
+                    </div>
                 <% } else { %>
-                    <div class="no-data">Belum ada log stok untuk filter ini.</div>
+                    <div class="no-data">
+                        <% if (filters.q || filters.machineId || filters.username || filters.from || filters.to) { %>
+                            Tidak ada log stok yang cocok dengan filter. <a href="/admin/stock-logs" style="color: var(--accent-cyan);">Reset filter</a>.
+                        <% } else { %>
+                            Belum ada log stok.
+                        <% } %>
+                    </div>
                 <% } %>
             </div>
         </main>
     </div>
+
+    <script>
+    // Enter di kolom cari langsung submit; ganti "Baris" juga langsung submit.
+    (function () {
+        var form = document.querySelector('.filter-bar');
+        if (!form) return;
+        var limit = form.querySelector('select[name="limit"]');
+        if (limit) limit.addEventListener('change', function () { form.submit(); });
+    })();
+    </script>
 </body>
 </html>
